@@ -10,8 +10,7 @@ An end-to-end data science project analyzing NYC Yellow Taxi trip data from **ea
 DATASCIENCE/
 ├── DATA_CLEANING.ipynb       # Data ingestion and cleaning pipeline
 ├── EDA.ipynb                 # Exploratory Data Analysis & visualizations
-├── MLtraining.ipynb          # Baseline ML model training
-├── MLtraining_2.ipynb        # Advanced ML model experiments
+├── MLtraining.ipynb          # Advanced ML model training with Optuna tuning
 └── README.md
 ```
 
@@ -23,8 +22,8 @@ DATASCIENCE/
 
 - **Source:** NYC TLC (Taxi & Limousine Commission)
 - **Period:** January – March 2016
-- **Size:** ~3 months of yellow cab trip records
-- **Key Features:** pickup/dropoff datetime, coordinates, passenger count, trip distance
+- **Size:** ~3 months of yellow cab trip records (~33 million rows)
+- **Key Features:** pickup/dropoff datetime, coordinates, passenger count, trip distance, payment type
 
 ---
 
@@ -42,11 +41,12 @@ DATASCIENCE/
 - Geospatial pickup/dropoff heatmaps
 - Correlation analysis between features
 
-### 3. Machine Learning (`MLtraining.ipynb` & `MLtraining_2.ipynb`)
-- **Target variable:** Trip duration (seconds)
-- **Models:** Linear Regression, Random Forest, XGBoost, Gradient Boosting
-- **Evaluation metrics:** RMSE, MAE, R²
-- Hyperparameter tuning and cross-validation
+### 3. Machine Learning (`MLtraining.ipynb`)
+- **Target variable:** Total fare amount
+- **Model:** XGBoost Regressor
+- **Pipeline:** `StandardScaler` for numerical features + `OneHotEncoder` for categorical features
+- **Optimization:** Bayesian hyperparameter search via **Optuna** (20 trials on 1% data sample)
+- **Evaluation metrics:** RMSE, MAE, R², Accuracy, Precision, ROC AUC
 
 ---
 
@@ -57,8 +57,9 @@ DATASCIENCE/
 | Python 3 | Core language |
 | Pandas / NumPy | Data manipulation |
 | Matplotlib / Seaborn | Visualization |
-| Scikit-learn | ML models & evaluation |
-| XGBoost | Gradient boosting |
+| Scikit-learn | Pipelines, preprocessing & evaluation |
+| XGBoost | Gradient boosted trees |
+| Optuna | Bayesian hyperparameter tuning |
 | Jupyter Notebook | Interactive development |
 
 ---
@@ -71,7 +72,7 @@ git clone https://github.com/<your-username>/DATASCIENCE.git
 cd DATASCIENCE
 
 # Install dependencies
-pip install pandas numpy matplotlib seaborn scikit-learn xgboost jupyter
+pip install pandas numpy matplotlib seaborn scikit-learn xgboost optuna jupyter
 
 # Launch Jupyter
 jupyter notebook
@@ -81,9 +82,41 @@ Then open notebooks in order: `DATA_CLEANING.ipynb` → `EDA.ipynb` → `MLtrain
 
 ---
 
+## ⚙️ Optuna Hyperparameter Tuning
+
+The XGBoost model was tuned using **Optuna** (Bayesian optimization) running **20 trials** on a 1% sample (~265,808 rows) of the training data. The best configuration was then used for final training on the full dataset (~2.9 crore rows).
+
+| Parameter | Search Range | Best Value Found |
+|-----------|-------------|-----------------|
+| `n_estimators` | 100 – 1000 | **975** |
+| `learning_rate` | 0.01 – 0.20 | **~0.0714** |
+| `max_depth` | 4 – 12 | **11** |
+
+> Best cross-validated RMSE (log-scale): **~0.0616** — found at Trial 19.
+
+---
+
 ## 📈 Results
 
-Models were evaluated on held-out test sets. XGBoost and Gradient Boosting achieved the best performance with the lowest RMSE on trip duration prediction.
+The final XGBoost model was evaluated on a held-out test set:
+
+### Regression Metrics
+
+| Metric | Value |
+|--------|-------|
+| Mean Absolute Error (MAE) | **$0.66** |
+| Root Mean Squared Error (RMSE) | **$1.46** |
+| R² Score | **0.9851** |
+
+### Binary Classification (threshold = $30)
+
+| Metric | Value |
+|--------|-------|
+| Accuracy | **99.30%** |
+| Precision | **96.34%** |
+| ROC AUC | **0.9991** |
+
+> **Top predictive feature:** `trip_distance`
 
 ---
 
