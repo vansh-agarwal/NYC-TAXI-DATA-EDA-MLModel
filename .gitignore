@@ -16,3 +16,6 @@ Thumbs.db
 
 # Archives
 archive/
+
+#Joblibs
+*.joblib
