@@ -68,7 +68,7 @@ DATASCIENCE/
 
 ```bash
 # Clone the repository
-git clone https://github.com/<your-username>/DATASCIENCE.git
+git clone https://github.com/vansh-agarwal/DATASCIENCE.git
 cd DATASCIENCE
 
 # Install dependencies
