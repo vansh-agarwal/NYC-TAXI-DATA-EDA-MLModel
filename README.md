@@ -48,6 +48,11 @@ DATASCIENCE/
 - **Optimization:** Bayesian hyperparameter search via **Optuna** (20 trials on 1% data sample)
 - **Evaluation metrics:** RMSE, MAE, R², Accuracy, Precision, ROC AUC
 
+
+#### 📊 Evaluation Metrics:
+- RMSE  
+- MAE  
+- R² Score  
 ---
 
 ## 🛠️ Tech Stack
@@ -96,6 +101,42 @@ The XGBoost model was tuned using **Optuna** (Bayesian optimization) running **2
 
 ---
 
+## 🔍 Model Explainability (SHAP & LIME)
+
+To make the model interpretable and transparent, explainability techniques were added:
+
+### 🔹 SHAP (SHapley Additive Explanations)
+- Used for **global + local interpretability**
+- Measures contribution of each feature to prediction
+- Generates:
+  - Summary plots
+  - Feature importance plots
+  - Waterfall plots for individual predictions  
+
+**Summary of SHAP:**
+- Explains model predictions using game theory  
+- Shows impact of each feature  
+- Works well with tree-based models like XGBoost  
+
+---
+
+### 🔹 LIME (Local Interpretable Model-Agnostic Explanations)
+- Used for **local interpretability**
+- Explains predictions for individual data points  
+- Works with tabular data  
+
+**Implementation Details:**
+- Selected sample instances for explanation  
+- Handled categorical + numerical features  
+- Generated interpretable local explanations  
+
+**Summary of LIME:**
+- Explains single prediction locally  
+- Model-agnostic (works with any ML model)  
+- Easy to interpret feature contributions  
+
+---
+
 ## 📈 Results
 
 The final XGBoost model was evaluated on a held-out test set:
@@ -117,6 +158,14 @@ The final XGBoost model was evaluated on a held-out test set:
 | ROC AUC | **0.9991** |
 
 > **Top predictive feature:** `trip_distance`
+
+### Predicted fare vs Actual fare (Lime&Shap)
+
+| Predicted Log Fare | Predicted actual Fare |
+|--------------------|-----------------------|
+| **2.3565** | **$9.55** |
+
+The trained model was saved using Joblib, enabling fast loading and deployment without retraining.
 
 ---
 
