@@ -1,33 +1,33 @@
-# 🚕 NYC Taxi Trip Duration — Data Science Project
+# NYC Taxi Trip Duration - Data Science Project
 
-An end-to-end data science project analyzing NYC Yellow Taxi trip data from **early 2016**, covering data cleaning, exploratory data analysis (EDA), and machine learning model training to predict trip durations.
+An end-to-end data science project analyzing NYC Yellow Taxi trip data from early 2016, covering data cleaning, exploratory data analysis (EDA), machine learning model training, and model explainability.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 DATASCIENCE/
 ├── DATA_CLEANING.ipynb       # Data ingestion and cleaning pipeline
 ├── EDA.ipynb                 # Exploratory Data Analysis & visualizations
-├── MLtraining.ipynb          # Advanced ML model training with Optuna tuning
+├── MLtraining.ipynb          # ML model training, Optuna tuning, and LIME/SHAP explainability
 └── README.md
 ```
 
-> **Note:** Raw CSV data files (~10 GB total) are excluded from version control via `.gitignore`. Download the dataset from [Kaggle – NYC Taxi Trip Duration](https://www.kaggle.com/competitions/nyc-taxi-trip-duration/data).
+> Note: Raw CSV data files (~10 GB total) are excluded from version control via `.gitignore`. Download the dataset from [Kaggle - NYC Taxi Trip Duration](https://www.kaggle.com/competitions/nyc-taxi-trip-duration/data).
 
 ---
 
-## 📊 Dataset
+## Dataset
 
-- **Source:** NYC TLC (Taxi & Limousine Commission)
-- **Period:** January – March 2016
-- **Size:** ~3 months of yellow cab trip records (~33 million rows)
-- **Key Features:** pickup/dropoff datetime, coordinates, passenger count, trip distance, payment type
+- Source: NYC TLC (Taxi & Limousine Commission)
+- Period: January - March 2016
+- Size: ~3 months of yellow cab trip records (~33 million rows)
+- Key Features: pickup/dropoff datetime, coordinates, passenger count, trip distance, payment type
 
 ---
 
-## 🔬 Workflow
+## Workflow
 
 ### 1. Data Cleaning (`DATA_CLEANING.ipynb`)
 - Handled missing values and duplicate records
@@ -42,15 +42,16 @@ DATASCIENCE/
 - Correlation analysis between features
 
 ### 3. Machine Learning (`MLtraining.ipynb`)
-- **Target variable:** Total fare amount
-- **Model:** XGBoost Regressor
-- **Pipeline:** `StandardScaler` for numerical features + `OneHotEncoder` for categorical features
-- **Optimization:** Bayesian hyperparameter search via **Optuna** (20 trials on 1% data sample)
-- **Evaluation metrics:** RMSE, MAE, R², Accuracy, Precision, ROC AUC
+- Target variable: Total fare amount
+- Model: XGBoost Regressor
+- Pipeline: `StandardScaler` for numerical features + `OneHotEncoder` for categorical features
+- Optimization: Bayesian hyperparameter search via Optuna (20 trials on 1% data sample)
+- Evaluation metrics: RMSE, MAE, R-squared, Accuracy, Precision, ROC AUC
+- Explainability: Model predictions interpreted using LIME (local, instance-level explanations) and SHAP (global and local feature attribution)
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Tool | Purpose |
 |------|---------|
@@ -60,11 +61,12 @@ DATASCIENCE/
 | Scikit-learn | Pipelines, preprocessing & evaluation |
 | XGBoost | Gradient boosted trees |
 | Optuna | Bayesian hyperparameter tuning |
+| LIME / SHAP | Model explainability |
 | Jupyter Notebook | Interactive development |
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ```bash
 # Clone the repository
@@ -72,31 +74,31 @@ git clone https://github.com/vansh-agarwal/DATASCIENCE.git
 cd DATASCIENCE
 
 # Install dependencies
-pip install pandas numpy matplotlib seaborn scikit-learn xgboost optuna jupyter
+pip install pandas numpy matplotlib seaborn scikit-learn xgboost optuna lime shap jupyter
 
 # Launch Jupyter
 jupyter notebook
 ```
 
-Then open notebooks in order: `DATA_CLEANING.ipynb` → `EDA.ipynb` → `MLtraining.ipynb`
+Then open notebooks in order: `DATA_CLEANING.ipynb` -> `EDA.ipynb` -> `MLtraining.ipynb`
 
 ---
 
-## ⚙️ Optuna Hyperparameter Tuning
+## Optuna Hyperparameter Tuning
 
-The XGBoost model was tuned using **Optuna** (Bayesian optimization) running **20 trials** on a 1% sample (~265,808 rows) of the training data. The best configuration was then used for final training on the full dataset (~2.9 crore rows).
+The XGBoost model was tuned using Optuna (Bayesian optimization) running 20 trials on a 1% sample (~265,808 rows) of the training data. The best configuration was then used for final training on the full dataset (~2.9 crore rows).
 
 | Parameter | Search Range | Best Value Found |
 |-----------|-------------|-----------------|
-| `n_estimators` | 100 – 1000 | **975** |
-| `learning_rate` | 0.01 – 0.20 | **~0.0714** |
-| `max_depth` | 4 – 12 | **11** |
+| `n_estimators` | 100 - 1000 | 975 |
+| `learning_rate` | 0.01 - 0.20 | ~0.0714 |
+| `max_depth` | 4 - 12 | 11 |
 
-> Best cross-validated RMSE (log-scale): **~0.0616** — found at Trial 19.
+> Best cross-validated RMSE (log-scale): ~0.0616 - found at Trial 19.
 
 ---
 
-## 📈 Results
+## Results
 
 The final XGBoost model was evaluated on a held-out test set:
 
@@ -104,22 +106,22 @@ The final XGBoost model was evaluated on a held-out test set:
 
 | Metric | Value |
 |--------|-------|
-| Mean Absolute Error (MAE) | **$0.66** |
-| Root Mean Squared Error (RMSE) | **$1.46** |
-| R² Score | **0.9851** |
+| Mean Absolute Error (MAE) | $0.66 |
+| Root Mean Squared Error (RMSE) | $1.46 |
+| R-squared Score | 0.9851 |
 
 ### Binary Classification (threshold = $30)
 
 | Metric | Value |
 |--------|-------|
-| Accuracy | **99.30%** |
-| Precision | **96.34%** |
-| ROC AUC | **0.9991** |
+| Accuracy | 99.30% |
+| Precision | 96.34% |
+| ROC AUC | 0.9991 |
 
-> **Top predictive feature:** `trip_distance`
+> Top predictive feature: `trip_distance`
 
 ---
 
-## 📝 License
+## License
 
 This project is open-source under the [MIT License](LICENSE).
